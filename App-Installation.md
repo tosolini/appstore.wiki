@@ -4,7 +4,7 @@ This guide explains how to discover and install applications from Container AppS
 
 ## Overview
 
-Container AppStore provides a unified interface to discover and deploy container applications to your Docker host via Portainer. Installation involves:
+Container AppStore provides a unified interface to discover and deploy container applications to your Docker host via **Portainer** or **Arcane**. Installation involves:
 
 1. **Discovering** the app in the catalog
 2. **Viewing** app details and configuration
@@ -15,9 +15,9 @@ Container AppStore provides a unified interface to discover and deploy container
 ## Prerequisites
 
 - Container AppStore running and accessible
-- Portainer installed and configured (for real deployments)
+- Portainer or Arcane installed and configured (for real deployments)
 - Docker host available for deployment
-- For real deployments: Portainer API key configured
+- For real deployments: API key configured for your chosen backend
 
 ## Discovering Apps
 
@@ -172,13 +172,15 @@ These can be customized when deploying.
 
 ## Installing / Deploying an App
 
+Container AppStore will deploy to your **active backend** (Portainer or Arcane). You can check or change the active backend in Settings.
+
 ### Simple Installation (Via Web UI)
 
 1. Browse to an app and click **"Install"** or **"Deploy"**
 2. Provide a **stack name** (e.g., "my-syncthing")
 3. Choose **deployment mode**:
    - **Mock Mode**: Simulates deployment (testing)
-   - **Real Mode**: Actually deploys to Portainer
+   - **Real Mode**: Actually deploys to active backend
 4. Click **"Deploy"**
 5. Wait for confirmation
 
@@ -207,6 +209,8 @@ curl -X POST http://localhost:8888/apps/syncthing/deploy \
   }'
 ```
 
+When using Arcane, the `portainer_endpoint_id` is not required — the deployment goes to the configured Arcane environment.
+
 Response:
 ```json
 {
@@ -214,12 +218,11 @@ Response:
   "stack_id": 42,
   "message": "Stack deployed successfully",
   "stack_name": "my-syncthing",
-  "portainer_response": {
+  "backend": "portainer",
+  "backend_response": {
     "Id": 42,
     "Name": "my-syncthing",
-    "Status": "active",
-    "SwarmId": "",
-    "StackFileVersion": 1
+    "Status": "active"
   }
 }
 ```
@@ -265,6 +268,13 @@ curl -X POST http://localhost:8888/apps/syncthing/deploy \
    - Container status
    - Logs
    - Resource usage
+
+### Via Arcane Web UI
+
+1. Open your Arcane instance
+2. Go to **Projects** or **Environments**
+3. Find your project by name
+4. View status, logs, and configuration
 
 ### Via Container AppStore API
 
@@ -376,10 +386,10 @@ curl -X POST http://localhost:8888/apps/syncthing/deploy \
 
 ### Container Won't Start
 
-**Problem**: Container appears in Portainer but is stopped
+**Problem**: Container appears in backend but is stopped
 
 **Check**:
-1. View container logs in Portainer
+1. View container logs in Portainer or Arcane
 2. Ensure volume paths exist and are writable
 3. Verify environment variable values
 
@@ -392,16 +402,18 @@ curl -X POST http://localhost:8888/apps/syncthing/deploy \
 2. Check firewall/security settings
 3. Ensure container is actually running: `docker ps`
 
-### deployment to Wrong Endpoint
+### Deployment to Wrong Backend
 
-**Problem**: App deployed to wrong Docker host
+**Problem**: App deployed to wrong backend or wrong host
 
-**Solution**: Verify `portainer_endpoint_id` is correct:
-- Check Portainer UI under Environments/Endpoints
-- Use correct ID in deploy request
+**Solution**: Verify your active backend:
+- Check current backend: `curl http://localhost:8888/api/settings/backend`
+- Switch backend in **Settings** → **Deployment Backend**
+- For Portainer, verify `portainer_endpoint_id` is correct
 
 ## Next Steps
 
 - [Settings Guide](Settings-Guide.md) - Manage repositories and cache
 - [Portainer Setup](Portainer-Setup.md) - Configure Portainer integration
+- [Arcane Setup](Arcane-Setup.md) - Configure Arcane integration
 - Explore more apps in the AppStore catalog

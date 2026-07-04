@@ -8,6 +8,8 @@ Portainer is a lightweight management UI for Docker. It allows you to manage con
 
 The Container AppStore can deploy applications to Portainer automatically through its REST API.
 
+**Note:** Container AppStore also supports [Arcane](Arcane-Setup.md) as an alternative deployment backend.
+
 ## Prerequisites
 
 - Portainer running and accessible (e.g., `https://localhost:9443`)
@@ -29,8 +31,6 @@ The Container AppStore can deploy applications to Portainer automatically throug
 4. Click **"Generate an API token"** or **"Add API token"**
 5. Enter a name for the token (e.g., "AppStore Integration")
 6. Click **"Generate"**
-
-![Portainer API Key Generation](https://raw.githubusercontent.com/tosolini/appstore/main/docs/screenshots/portainer_apitoken.jpeg)
 
 7. **Copy the token immediately** - you won't be able to see it again!
 8. Store it securely (e.g., in a password manager)
@@ -79,6 +79,7 @@ services:
       PORTAINER_ENDPOINT_ID: 3
       PORTAINER_VERIFY_SSL: "false"  # For self-signed certificates
       MOCK_MODE: "false"
+      ACTIVE_BACKEND: portainer
 ```
 
 **Important Notes:**
@@ -94,6 +95,7 @@ PORTAINER_API_KEY=YOUR_API_KEY_HERE
 PORTAINER_ENDPOINT_ID=3
 PORTAINER_VERIFY_SSL=false
 MOCK_MODE=false
+ACTIVE_BACKEND=portainer
 ```
 
 ## Step 5: Verify Connection
@@ -101,6 +103,9 @@ MOCK_MODE=false
 ### Via API
 
 ```bash
+# Check backend status
+curl http://localhost:8888/api/settings/backend
+
 # Check Portainer configuration
 curl http://localhost:8888/api/settings/portainer
 
@@ -225,6 +230,10 @@ MOCK_MODE: "true"
 
 This will simulate Portainer responses without actually deploying anything.
 
+## Switching to Arcane
+
+Container AppStore also supports [Arcane](Arcane-Setup.md) as an alternative backend. You can switch between backends at any time via the Settings UI or by setting `ACTIVE_BACKEND=arcane`.
+
 ## Security Best Practices
 
 1. **Never commit API keys** to version control
@@ -236,6 +245,7 @@ This will simulate Portainer responses without actually deploying anything.
 
 ## Next Steps
 
+- [Arcane Setup Guide](Arcane-Setup.md) - Alternative deployment backend
 - [Settings Guide](Settings-Guide.md) - Learn about all available settings
 - [App Installation Guide](App-Installation.md) - Deploy applications
 - [Repository Management](Repository-Management.md) - Add custom app repositories

@@ -7,7 +7,7 @@ Welcome to Container AppStore! This guide will help you get started with the app
 - Docker and Docker Compose (or `docker compose` command)
 - Python 3.11+ (for local development)
 - Git
-- Portainer (optional, for deployment features)
+- Portainer or Arcane (optional, for deployment features)
 
 ## Installation
 
@@ -81,19 +81,34 @@ curl http://localhost:8888/apps?category=Backup
 curl http://localhost:8888/apps/search?q=syncthing
 ```
 
-### 4. Configure Portainer (Optional)
+### 4. Configure a Backend (Optional)
 
-To enable deployment features, configure Portainer:
+To enable deployment features, configure either Portainer or Arcane:
 
-1. Set environment variables in `docker-compose.yml`:
-   ```yaml
-   PORTAINER_BASE_URL: https://host.docker.internal:9443
-   PORTAINER_API_KEY: your_api_key_here
-   PORTAINER_ENDPOINT_ID: 3
-   PORTAINER_VERIFY_SSL: "false"  # For self-signed certificates
-   ```
+#### Portainer
 
-2. See [Portainer Setup Guide](Portainer-Setup.md) for detailed instructions
+Set environment variables in `docker-compose.yml`:
+```yaml
+PORTAINER_BASE_URL: https://host.docker.internal:9443
+PORTAINER_API_KEY: your_api_key_here
+PORTAINER_ENDPOINT_ID: 3
+PORTAINER_VERIFY_SSL: "false"
+```
+
+See [Portainer Setup Guide](Portainer-Setup.md) for detailed instructions.
+
+#### Arcane
+
+Set environment variables in `docker-compose.yml`:
+```yaml
+ARCANE_BASE_URL: http://arcane:3552
+ARCANE_API_KEY: arc_your_api_key_here
+ARCANE_ENVIRONMENT_ID: 0
+ARCANE_VERIFY_SSL: "false"
+ACTIVE_BACKEND: arcane
+```
+
+See [Arcane Setup Guide](Arcane-Setup.md) for detailed instructions.
 
 ### 5. Manage Repositories
 
@@ -117,6 +132,7 @@ curl -X POST http://localhost:8888/api/repositories \
 ## Next Steps
 
 - [Portainer Setup Guide](Portainer-Setup.md) - Configure Portainer integration
+- [Arcane Setup Guide](Arcane-Setup.md) - Configure Arcane integration
 - [Settings Guide](Settings-Guide.md) - Understand all settings and options
 - [App Installation Guide](App-Installation.md) - Deploy apps using the AppStore
 - [Repository Management](Repository-Management.md) - Add and manage app sources
@@ -129,7 +145,7 @@ curl -X POST http://localhost:8888/api/repositories \
 docker compose logs appstore-api
 
 # Verify environment variables
-docker compose config | grep PORTAINER
+docker compose config | grep -E "PORTAINER|ARCANE|ACTIVE_BACKEND"
 ```
 
 ### Apps not loading
@@ -145,5 +161,4 @@ docker compose config | grep PORTAINER
 
 For more help:
 - Open an issue on GitHub
-- Check the [FAQ](FAQ.md)
-- Review existing [Settings Guide](Settings-Guide.md)
+- Check the [Settings Guide](Settings-Guide.md)

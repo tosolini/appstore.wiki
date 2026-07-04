@@ -1,22 +1,76 @@
 # Settings Guide
 
-This comprehensive guide explains all settings in Container AppStore, including Mock Mode, Repository Management, Synchronization, and Cache Management.
+This comprehensive guide explains all settings in Container AppStore, including Backend Selection, Portainer Configuration, Arcane Configuration, Repository Management, Synchronization, and Cache Management.
 
 ## Overview
 
 Settings in Container AppStore control:
+- **Backend Selection** (Portainer vs Arcane)
 - **Portainer Integration** (mock vs real mode)
+- **Arcane Integration** (connection configuration)
 - **App Repositories** (sources of container apps)
 - **Synchronization** (how often repositories refresh)
 - **Cache Management** (performance optimization)
 
 All settings can be accessed through the web UI at the "Settings" page or via API endpoints.
 
+## Backend Selection
+
+Container AppStore supports two deployment backends: **Portainer** and **Arcane**. You can switch between them at any time.
+
+### Via Web UI
+
+1. Go to **Settings** → **Deployment Backend**
+2. Select **Portainer** or **Arcane**
+3. The active backend is highlighted
+
+### Via API
+
+```bash
+# Check active backend
+curl http://localhost:8888/api/settings/backend
+```
+
+Response:
+```json
+{
+  "active_backend": "portainer",
+  "available_backends": ["portainer", "arcane"],
+  "portainer": {
+    "mode": "real",
+    "configured": true,
+    "connected": true
+  },
+  "arcane": {
+    "mode": "mock",
+    "configured": false,
+    "connected": false
+  }
+}
+```
+
+Switch backend:
+```bash
+curl -X POST http://localhost:8888/api/settings/backend/select \
+  -H "Content-Type: application/json" \
+  -d '{"backend": "arcane"}'
+```
+
+### Via Environment Variable
+
+Set `ACTIVE_BACKEND` in your `.env` or `docker-compose.yml`:
+
+```yaml
+ACTIVE_BACKEND=auto       # Prefer configured backend (default)
+ACTIVE_BACKEND=portainer  # Force Portainer
+ACTIVE_BACKEND=arcane     # Force Arcane
+```
+
 ## Portainer Settings
 
 ### What is Portainer Mode?
 
-Container AppStore can operate in two modes:
+Container AppStore can operate in two modes with Portainer:
 
 #### Mock Mode (Testing/Development)
 - **Ideal for**: Development and testing
@@ -81,6 +135,39 @@ Response:
 ```
 
 **Note**: Configuration is read-only via UI (managed via environment variables or docker-compose.yml)
+
+## Arcane Settings
+
+### Configuration
+
+Arcane settings are managed via environment variables:
+
+```yaml
+ARCANE_BASE_URL=http://arcane:3552
+ARCANE_API_KEY=arc_your_api_key_here
+ARCANE_ENVIRONMENT_ID=0
+ARCANE_VERIFY_SSL=false
+ARCANE_MODE=auto        # auto | real | mock
+```
+
+### View Arcane Status
+
+```bash
+curl http://localhost:8888/api/settings/backend
+```
+
+The Arcane section of the response shows:
+- `mode`: current operational mode (real/mock)
+- `configured`: whether env vars are set
+- `connected`: whether connection was successful
+
+### Mock Mode (Testing)
+
+To test without a real Arcane instance:
+
+```yaml
+ARCANE_MODE=mock
+```
 
 ## Repository Management
 
@@ -197,7 +284,7 @@ Synchronization is the process of cloning/pulling repository data to get the lat
 
 ### Automatic Synchronization
 
-Automatic sync runs periodically based on `GIT_SYNC_INTERVAL` environment variable (default: 3600 seconds = 1 hour).
+Automatic sync runs periodically based on `GIT_SYNC_INTERVAL` environment variable (default: 604800 seconds = 7 days).
 
 ### Manual Synchronization
 
@@ -283,7 +370,7 @@ When cache becomes inconsistent or you want a fresh start, clear it and resync.
 
 #### Via Web UI
 1. Go to **Settings** → **Cache Management**
-2. Click **"🗑️ Clear Cache & Resync"** button
+2. Click **"Clear Cache & Resync"** button
 3. Confirm the action
 4. Wait for resync to complete
 5. Apps list updates with fresh data
@@ -327,17 +414,17 @@ Response:
 
 ### Common Cache Issues
 
-#### **Issue**: Apps show outdated information
+#### Issue: Apps show outdated information
 **Solution**: Clear cache and resync
 
 ```bash
 curl -X POST http://localhost:8888/api/settings/cache/clear
 ```
 
-#### **Issue**: App parameters changed but not reflected
+#### Issue: App parameters changed but not reflected
 **Solution**: This is normal - Docker images are fixed, but you can use `env_overrides` when deploying
 
-#### **Issue**: Cache directory full
+#### Issue: Cache directory full
 **Solution**: Clear cache to free space
 
 ```bash
@@ -350,7 +437,7 @@ curl -X POST http://localhost:8888/api/settings/cache/clear
 
 Edit `docker-compose.yml`:
 ```yaml
-GIT_SYNC_INTERVAL: 7200  # 2 hours instead of 1
+GIT_SYNC_INTERVAL: 7200  # 2 hours instead of 7 days
 ```
 
 Longer intervals = less CPU usage but potentially stale data
@@ -377,6 +464,8 @@ curl http://localhost:8888/apps?category=Backup&limit=20
 
 | Endpoint | Method | Purpose |
 |----------|--------|---------|
+| `/api/settings/backend` | GET | Get active backend and status |
+| `/api/settings/backend/select` | POST | Switch deployment backend |
 | `/api/settings/portainer` | GET | Get Portainer config |
 | `/api/settings/portainer-mode` | GET | Get current mode |
 | `/api/settings/portainer-mode/toggle` | POST | Toggle mock/real mode |
@@ -391,5 +480,6 @@ curl http://localhost:8888/apps?category=Backup&limit=20
 ## Next Steps
 
 - [Portainer Setup](Portainer-Setup.md) - Configure Portainer integration
+- [Arcane Setup](Arcane-Setup.md) - Configure Arcane integration
 - [App Installation](App-Installation.md) - Deploy applications
 - [Repository Management](Repository-Management.md) - Advanced repository topics
