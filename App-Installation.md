@@ -1,5 +1,7 @@
 # App Installation Guide
 
+> **Versione: v1.1.5** — deploy to Portainer or Arcane, dynamic deploy form, arch warnings, favorites.
+
 This guide explains how to discover and install applications from Container AppStore.
 
 ## Overview
@@ -25,8 +27,11 @@ Container AppStore provides a unified interface to discover and deploy container
 
 1. Open Container AppStore in your browser: `http://localhost:8888`
 2. Browse the home page to see featured apps
-3. Use **search bar** to find specific apps
+3. Use **search bar** to find specific apps (live filter + pagination for long catalogs)
 4. Filter by **category** using the sidebar
+5. Mark **favorites** (star) for quick access
+6. Open **New apps** (`/new`) to see apps added since the previous version (NEW badge + nav counter)
+7. Use the floating **Back to top** button once the list gets long
 
 ### Via API
 
@@ -76,7 +81,20 @@ curl http://localhost:8888/apps/search?q=syncthing
 ```bash
 # Get only first 10 results
 curl http://localhost:8888/apps?limit=10
+
+# Faster filtered search (recommended for large catalogs)
+curl 'http://localhost:8888/apps?category=Backup&limit=20'
 ```
+
+Imported GitHub / Docker Hub apps appear in the same list — see [Imports Guide](Imports-Guide.md). New apps since the last version are also exposed via `GET /api/imports/github/new` and `/new-ids` (used for NEW badges).
+
+## Architecture Compatibility (v1.1.x)
+
+Imported apps inspect image manifests when possible. If one or more referenced images do not publish builds for your host architecture, the detail page shows a **compatibility warning**.
+
+- Check the warning before deploying (especially on ARM hosts).
+- The deploy form still allows deployment, but the container may fail to start.
+- Screenshots/lightbox and icons have broken-image fallback — a 404 remote asset shows a placeholder instead of breaking the layout.
 
 ## Viewing App Details
 
@@ -186,15 +204,17 @@ Container AppStore will deploy to your **active backend** (Portainer or Arcane).
 
 ### Advanced Installation (Via Web UI)
 
-Before deploying, customize the app:
+Before deploying, customize the app with the **dynamic deploy form**:
 
-1. Click on the app to view details
+1. Click on the app to view details (side tabs: overview / compose / screenshots)
 2. In the configuration section:
    - **Edit port mappings**: If default ports conflict
-   - **Edit volume paths**: Change where data is stored
-   - **Override environment variables**: Customize behavior
+   - **Edit volume paths**: Change where data is stored (bind mounts)
+   - **Override environment variables**: Customize behavior (dynamic env-var form)
 3. Click **"Deploy with Custom Settings"**
 4. The customized docker-compose will be deployed
+
+> Imported apps also show a **Resync button** on the detail page (after the Import row) to re-import from GitHub / Docker Hub on demand. Import source labels and debug badges (GitHub API, git fallback, Docker Hub generated, …) tell you how the app was built.
 
 ### Installation Via API
 
@@ -414,6 +434,8 @@ curl -X POST http://localhost:8888/apps/syncthing/deploy \
 ## Next Steps
 
 - [Settings Guide](Settings-Guide.md) - Manage repositories and cache
+- [Imports Guide](Imports-Guide.md) - Import GitHub / Docker Hub apps
+- [Backup & Restore](Backup-Restore.md) - Export, restore, reset
 - [Portainer Setup](Portainer-Setup.md) - Configure Portainer integration
 - [Arcane Setup](Arcane-Setup.md) - Configure Arcane integration
 - Explore more apps in the AppStore catalog

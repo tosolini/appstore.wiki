@@ -1,5 +1,7 @@
 # Arcane Setup Guide
 
+> **Versione: v1.1.5** — `ACTIVE_BACKEND=arcane|portainer|auto`, backend tabs in Settings UI.
+
 This guide explains how to configure Container AppStore to use **Arcane** as the deployment backend.
 
 ## What is Arcane?

@@ -1,1 +1,1 @@
-Container AppStore Bridge v1.0.0 — [GitHub Repository](https://github.com/tosolini/appstore) | [Report Issue](https://github.com/tosolini/appstore/issues)
+Container AppStore Bridge v1.1.5 — [GitHub Repository](https://github.com/tosolini/appstore) | [Report Issue](https://github.com/tosolini/appstore/issues) | [Releases](https://github.com/tosolini/appstore/releases)

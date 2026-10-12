@@ -1,5 +1,7 @@
 # Portainer Setup Guide
 
+> **Versione: v1.1.5** — `ACTIVE_BACKEND=portainer|arcane|auto`, backend tabs in Settings UI.
+
 This guide explains how to set up Portainer integration with Container AppStore, including how to generate an API key.
 
 ## What is Portainer?

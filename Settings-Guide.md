@@ -1,14 +1,18 @@
 # Settings Guide
 
-This comprehensive guide explains all settings in Container AppStore, including Backend Selection, Portainer Configuration, Arcane Configuration, Repository Management, Synchronization, and Cache Management.
+> **Versione: v1.1.5** — backend tabs, imports, backup/restore, snapshots, `GITHUB_TOKEN`.
+
+This comprehensive guide explains all settings in Container AppStore, including Backend Selection, Portainer Configuration, Arcane Configuration, Repository Management, Synchronization, Cache Management, **Imports, Backup/Restore and New-apps snapshots**.
 
 ## Overview
 
 Settings in Container AppStore control:
-- **Backend Selection** (Portainer vs Arcane)
+- **Backend Selection** (Portainer vs Arcane, grouped into clean **tabs** in Settings UI)
 - **Portainer Integration** (mock vs real mode)
 - **Arcane Integration** (connection configuration)
 - **App Repositories** (sources of container apps)
+- **Imports** (GitHub + Docker Hub, see [Imports Guide](Imports-Guide.md))
+- **Backup / Restore / Reset** (full `.tar.gz` backup, see [Backup & Restore](Backup-Restore.md))
 - **Synchronization** (how often repositories refresh)
 - **Cache Management** (performance optimization)
 
@@ -175,10 +179,13 @@ Repositories are sources of container applications. You can add multiple reposit
 
 ### Default Repositories
 
-The application comes with pre-configured repositories:
+The application comes with pre-configured repositories (priorities **100 / 98 / 96 / 95**):
 - **CasaOS AppStore** - Official CasaOS applications
 - **LinuxServer** - LinuxServer Docker images
 - **BigBear** - BigBear additional applications
+- **Coolstore** - Coolstore additional applications
+
+> Fresh installs auto-populate from the bundled `github-imports-backup.tar.gz` (no GitHub calls on first boot). Use **Full Reset to Default** in Settings to restore that set at any time.
 
 ### View Repositories
 
@@ -277,6 +284,16 @@ curl -X PUT http://localhost:8888/api/repositories/1 \
 ```bash
 curl -X DELETE http://localhost:8888/api/repositories/1
 ```
+
+## Imports, Backup & Snapshots (v1.1.x)
+
+Settings UI also exposes the v1.1.x workflows (full docs in [Imports Guide](Imports-Guide.md) and [Backup & Restore](Backup-Restore.md)):
+
+- **Import GitHub / Docker Hub**: paste one URL per line (Settings or `/imports` tabs), or upload an exported list. URLs are canonicalized to avoid duplicates.
+- **GitHub token**: set `GITHUB_TOKEN` in `.env` to avoid API rate-limit 403s. Without it the importer falls back to shallow `git clone` / HTML metadata. Docker Hub needs no token.
+- **Export / Restore**: *Export Full Backup* downloads a compressed snapshot (compose + images + metadata, both sources). Restore is one-click file upload with no GitHub/Docker Hub calls. Legacy `.json` backups still accepted.
+- **Reset**: *Full Reset to Default* wipes current imports and restores the bundled defaults.
+- **Snapshots / New apps**: `POST /api/imports/github/snapshot` records the catalog baseline for a frontend version; `GET /api/imports/github/new` + `/new-ids` feed the `/new` page, NEW badges and nav counter.
 
 ## Synchronization
 
@@ -464,6 +481,8 @@ curl http://localhost:8888/apps?category=Backup&limit=20
 
 | Endpoint | Method | Purpose |
 |----------|--------|---------|
+| `/health` | GET | Health check (version 1.1.5, backends, apps_loaded) |
+| `/status` | GET | Sync status |
 | `/api/settings/backend` | GET | Get active backend and status |
 | `/api/settings/backend/select` | POST | Switch deployment backend |
 | `/api/settings/portainer` | GET | Get Portainer config |
@@ -476,6 +495,22 @@ curl http://localhost:8888/apps?category=Backup&limit=20
 | `/api/repositories/{id}` | PUT | Update repository |
 | `/api/repositories/{id}` | DELETE | Delete repository |
 | `/api/repositories/{id}/sync` | POST | Sync repository |
+| `/api/imports/github` | GET/POST | List / import GitHub repos |
+| `/api/imports/github/export?format=json\|urls\|full` | GET | Export imports |
+| `/api/imports/github/restore` | POST | Restore full backup (file upload) |
+| `/api/imports/github/reset` | POST | Reset to bundled defaults |
+| `/api/imports/github/{id}/resync` | POST | Resync one GitHub import |
+| `/api/imports/github/by-app/{app_id}/resync` | POST | Resync from detail page |
+| `/api/imports/github/snapshot` | POST | Record catalog baseline |
+| `/api/imports/github/new` | GET | Apps added since previous version |
+| `/api/imports/github/new-ids` | GET | IDs for NEW badges |
+| `/api/imports/github/{id}` | DELETE | Delete one GitHub import |
+| `/api/imports/dockerhub` | GET/POST | List / import Docker Hub images |
+| `/api/imports/dockerhub/{id}/resync` | POST | Resync one Docker Hub import |
+| `/api/imports/dockerhub/by-app/{app_id}/resync` | POST | Resync from detail page |
+| `/api/imports/dockerhub/{id}` | DELETE | Delete one Docker Hub import |
+
+Full interactive docs at `/docs` (Swagger).
 
 ## Next Steps
 
@@ -483,3 +518,5 @@ curl http://localhost:8888/apps?category=Backup&limit=20
 - [Arcane Setup](Arcane-Setup.md) - Configure Arcane integration
 - [App Installation](App-Installation.md) - Deploy applications
 - [Repository Management](Repository-Management.md) - Advanced repository topics
+- [Imports Guide](Imports-Guide.md) - GitHub + Docker Hub imports
+- [Backup & Restore](Backup-Restore.md) - Export, restore, reset, snapshots
